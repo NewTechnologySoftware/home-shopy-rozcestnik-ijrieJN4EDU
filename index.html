@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <title>Přihlášení do IEOTW</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-dark: #020617;
+            --panel-bg: rgba(15, 23, 42, 0.95);
+            --border-color: rgba(148, 163, 184, 0.2);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --danger: #ef4444;
+            --gray: #4b5563;
+        }
+
+        /* Skrytí nativního oka v prohlížečích (Edge/Chrome/Safari) */
+        input::-ms-reveal, input::-ms-clear { display: none; }
+        input::-webkit-contacts-auto-fill-button, input::-webkit-credentials-auto-fill-button { visibility: hidden; position: absolute; right: 0; }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .login-card {
+            width: 95%; max-width: 450px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        h1 { font-size: 26px; text-align: center; margin-bottom: 10px; font-weight: 700; color: #fff; }
+        h2 { font-size: 18px; color: var(--text-main); margin-top: 0; margin-bottom: 20px; font-weight: 600; }
+        hr { border: 0; border-top: 1px solid var(--border-color); margin: 25px 0; }
+
+        .form-group { margin-bottom: 20px; position: relative; }
+        label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--text-muted); }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+
+        .input-field {
+            width: 100%; padding: 14px 16px; padding-right: 45px;
+            background: rgba(0, 0, 0, 0.4); border: 1px solid var(--gray);
+            border-radius: 12px; color: white; font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus { outline: none; border-color: var(--primary); background: rgba(0,0,0,0.6); }
+
+        .toggle-password {
+            position: absolute; right: 14px; cursor: pointer;
+            background: none; border: none; padding: 0; color: white;
+            opacity: 0.8; transition: opacity 0.2s; display: flex; align-items: center;
+        }
+        .toggle-password:hover { opacity: 1; }
+
+        .btn {
+            width: 100%; padding: 14px; border-radius: 12px;
+            font-size: 16px; font-weight: 600; cursor: pointer; border: none;
+            display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        .btn-register {
+            background: transparent; border: 2px solid var(--primary);
+            color: var(--text-main); border-radius: 50px; margin-top: 15px;
+        }
+        .btn-register:hover { background: rgba(37, 99, 235, 0.1); }
+
+        .btn-gray { background: var(--gray); color: white; }
+        .btn-gray:hover { opacity: 0.8; }
+
+        /* Modal / Overlay */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); display: flex;
+            justify-content: center; align-items: center; z-index: 100;
+            opacity: 0; visibility: hidden; transition: 0.3s;
+        }
+        .overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-content {
+            background: #111827; padding: 35px; border-radius: 24px;
+            max-width: 420px; width: 92%; text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        .modal-icon { font-size: 45px; color: var(--danger); margin-bottom: 20px; }
+
+        .modal-buttons { display: flex; flex-direction: column; gap: 12px; margin-top: 30px; }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <h1>Login to IEOTW now!</h1>
+        <hr>
+        
+        <h2>Jako kupující:</h2>
+        <div class="form-group">
+            <label>Username:</label>
+            <input type="text" id="username" class="input-field" placeholder="Username:">
+        </div>
+        <div class="form-group">
+            <label>Password:</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" class="input-field" placeholder="Password:">
+                <button type="button" class="toggle-password" onclick="togglePass()">
+                    <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="handleLogin()">Login ➜</button>
+
+        <hr>
+
+        <h2>Chcete prodávat IT produkty?</h2>
+        <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 15px;">Začněte snadno prodávat na IEOTW!</p>
+        <button class="btn btn-register" onclick="window.location.href='https://newtechnologysoftware.github.io/register-ieotw-new-shop/'">
+            Register and start selling on IEOTW
+        </button>
+    </div>
+
+    <div id="errorModal" class="overlay">
+        <div id="modalStep1" class="modal-content">
+            <div class="modal-icon">⚠</div>
+            <h2 style="color: #fff; margin-bottom: 15px;">Nesprávné přihlašovací údaje!</h2>
+            <p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); text-align: center;">
+                Snažíme se zajistit bezpečnost pro kupující i pro prodejce. Každý zákazník = jeden účet. Pokud jste zapomněli své přihlašovací údaje, klikněte na tlačítko níže a zašlete zprávu s žádostí o reset. Žádost bude vyřízena nebo zamítnuta do 72 hodin!
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-gray" onclick="closeModal()">Zpět</button>
+                <button class="btn btn-primary" onclick="showReset()">Zažádat o reset svých údajů</button>
+            </div>
+        </div>
+
+        <div id="modalStep2" class="modal-content hidden">
+            <h2 style="color: #fff; margin-bottom: 15px;">Resetovat přihlašovací údaje do IEOTW</h2>
+            <p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); text-align: left;">
+                Pokud chcete údaje resetovat, klikněte na tlačítko níže. Tím se otevře Vaše e-mailová schránka, kde připravíme e-mail. V e-mailu prosím neupravujte nic, kromě závorek. V e-mailu jsou některé údaje v [hranatých závorkách], ty prosím přepište za reálné údaje a poté e-mail odešlete. Děkujeme.
+            </p>
+            <div class="modal-buttons">
+                <button class="btn btn-gray" onclick="backToStep1()">⬅ Back</button>
+                <button class="btn btn-primary" onclick="sendMail()">Go to reset login details</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Automatické předvyplnění při načtení
+        window.onload = function() {
+            const savedUser = localStorage.getItem('ieotw_user');
+            const savedPass = localStorage.getItem('ieotw_pass');
+            if (savedUser && savedPass) {
+                document.getElementById('username').value = savedUser;
+                document.getElementById('password').value = savedPass;
+            }
+        };
+
+        function togglePass() {
+            const p = document.getElementById('password');
+            const icon = document.getElementById('eye-icon');
+            if (p.type === 'password') {
+                p.type = 'text';
+                icon.setAttribute('stroke', '#2563eb');
+            } else {
+                p.type = 'password';
+                icon.setAttribute('stroke', 'white');
+            }
+        }
+
+        function handleLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            // Kontrola údajů
+            const isMatch = (u === "alena.rudolfska" && p === "Keudh77K@Z56") || 
+                            (u === "zadavac" && p === "zadavac");
+
+            if (isMatch) {
+                // Uložení do paměti zařízení pro příště
+                localStorage.setItem('ieotw_user', u);
+                localStorage.setItem('ieotw_pass', p);
+                window.location.href = "https://newtechnologysoftware.github.io/shopy-shopy-shopy-juwjvciejvijwvj76TD78/";
+            } else {
+                document.getElementById('errorModal').classList.add('active');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('errorModal').classList.remove('active');
+        }
+
+        function showReset() {
+            document.getElementById('modalStep1').classList.add('hidden');
+            document.getElementById('modalStep2').classList.remove('hidden');
+        }
+
+        function backToStep1() {
+            document.getElementById('modalStep2').classList.add('hidden');
+            document.getElementById('modalStep1').classList.remove('hidden');
+        }
+
+        function sendMail() {
+            const mail = "nts.podpora@gmail.com";
+            const sub = "Reset login IEOTW";
+            const body = `Dobrý den, žádám o reset přihlašovacích údajů do IEOTW. Jsem [nakupující / prodávající - napište, zda jen nakupujete nebo i prodáváte].
+Moje jméno a příjmení je [doplňte své jméno a příjmení]
+Pamatuji si: [doplňte nějakou část přihlašovacích údajů, kterou si pamatujete, např. vaše přihlašovací jméno, část hesla, starší heslo, které jste někdy použili apod.]
+Tímto chci poprosit o kontrolu a zpětnou vazbu, zda bude možné údaje resetovat, případně co mám ještě k resetu doložit.
+Děkuji za odpověď.
+[Vaše jméno, příjmení]`;
+
+            window.location.href = `mailto:${mail}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+
+</body>
+</html>
